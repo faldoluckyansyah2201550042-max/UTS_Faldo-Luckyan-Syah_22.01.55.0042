@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Produk - Toko Online [NIM-NAMA ANDA]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container"><a class="navbar-brand" href="index.html">Toko Online [NIM-NAMA ANDA]</a></div>
+    </nav>
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h3 class="mb-0">Edit Produk</h3>
+                    </div>
+                    <div id="loading-edit" class="text-center p-5">...memuat data...</div>
+                    <div class="card-body" id="form-container" style="display: none;">
+                        <form id="form-edit">
+                            <input type="hidden" id="item_id">
+                            <div class="mb-3">
+                                <label for="nama_produk" class="form-label">Nama Produk</label>
+                                <input type="text" class="form-control" id="nama_produk" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="deskripsi" class="form-label">Deskripsi</label>
+                                <textarea class="form-control" id="deskripsi" rows="3"></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="harga" class="form-label">Harga (IDR)</label>
+                                    <input type="number" class="form-control" id="harga" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="stok" class="form-label">Stok</label>
+                                    <input type="number" class="form-control" id="stok" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="brand_id" class="form-label">Brand</label>
+                                    <select class="form-select" id="brand_id" required>
+                                        <option value="">Memuat brand...</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="kategori_id" class="form-label">Kategori</label>
+                                    <select class="form-select" id="kategori_id" required>
+                                        <option value="">Memuat kategori...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between">
+                                <a href="produk-list.html" class="btn btn-secondary"><i class="bi bi-arrow-left"></i>
+                                    Batal</a>
+                                <button type="submit" class="btn btn-primary" id="btn-update"><i
+                                        class="bi bi-save-fill"></i> Perbarui</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const API_PRODUK = 'backend/api.php/records/produk';
+        const API_BRAND = 'backend/api.php/records/brand';
+        const API_KATEGORI = 'backend/api.php/records/kategori_produk';
+
+        const form = document.getElementById('form-edit');
+        const btnUpdate = document.getElementById('btn-update');
+        const brandDropdown = document.getElementById('brand_id');
+        const kategoriDropdown = document.getElementById('kategori_id');
+        const loadingEdit = document.getElementById('loading-edit');
+        const formContainer = document.getElementById('form-container');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const itemId = urlParams.get('id');
+
+        // Fungsi helper untuk mengisi dropdown
+        async function isiDropdown(url, dropdown, idField, nameField, defaultOption) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`Gagal memuat ${defaultOption}`);
+                const data = await response.json();
+                dropdown.innerHTML = `<option value="">-- Pilih ${defaultOption} --</option>`;
+                data.records.forEach(item => {
+                    dropdown.innerHTML += `<option value="${item[idField]}">${item[nameField]}</option>`;
+                });
+            } catch (error) { dropdown.innerHTML = `<option value="">${error.message}</option>`; throw error; }
+        }
+
+        // Fungsi untuk mengambil data produk spesifik
+        async function muatDataProduk() {
+            if (!itemId) throw new Error('ID Produk tidak ditemukan!');
+            try {
+                const response = await fetch(`${API_PRODUK}/${itemId}`);
+                if (!response.ok) throw new Error('Gagal mengambil data produk.');
+                const item = await response.json();
+
+                // Isi form
+                document.getElementById('item_id').value = item.id;
+                document.getElementById('nama_produk').value = item.nama_produk;
+                document.getElementById('deskripsi').value = item.deskripsi;
+                document.getElementById('harga').value = item.harga;
+                document.getElementById('stok').value = item.stok;
+
+                return item; // Kembalikan data produk
+            } catch (error) { throw error; }
+        }
+
+        // Saat halaman dimuat, jalankan SEMUA 3 fungsi
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Jalankan 3 fungsi secara paralel
+                const [_, __, produkData] = await Promise.all([
+                    isiDropdown(API_BRAND, brandDropdown, 'id', 'nama_brand', 'Brand'),
+                    isiDropdown(API_KATEGORI, kategoriDropdown, 'id', 'nama_kategori', 'Kategori'),
+                    muatDataProduk()
+                ]);
+
+                // Setelah SEMUA selesai, set nilai dropdown
+                document.getElementById('brand_id').value = produkData.brand_id;
+                document.getElementById('kategori_id').value = produkData.kategori_id;
+
+                // Tampilkan form
+                formContainer.style.display = 'block';
+                loadingEdit.style.display = 'none';
+
+            } catch (error) {
+                alert(error.message);
+                window.location.href = 'produk-list.html';
+            }
+        });
+
+        // Fungsi Update
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('item_id').value;
+            const data = {
+                nama_produk: document.getElementById('nama_produk').value,
+                deskripsi: document.getElementById('deskripsi').value,
+                harga: parseInt(document.getElementById('harga').value),
+                stok: parseInt(document.getElementById('stok').value),
+                brand_id: parseInt(document.getElementById('brand_id').value),
+                kategori_id: parseInt(document.getElementById('kategori_id').value)
+            };
+            btnUpdate.disabled = true;
+            btnUpdate.innerHTML = 'Memperbarui...';
+            try {
+                const response = await fetch(`${API_PRODUK}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (!response.ok) throw new Error('Gagal memperbarui data.');
+                alert('Data produk berhasil diperbarui!');
+                window.location.href = 'produk-list.html';
+            } catch (error) {
+                alert(error.message);
+                btnUpdate.disabled = false;
+                btnUpdate.innerHTML = 'Perbarui';
+            }
+        });
+    </script>
+</body>
+
+</html>

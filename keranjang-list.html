@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Keranjang - TechHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #f72585;
+            --dark-color: #2b2d42;
+            --light-color: #f8f9fa;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: var(--gradient);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-brand i {
+            margin-right: 10px;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--gradient);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 30px 30px;
+        }
+
+        .page-title {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        /* Main Content Card */
+        .content-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        /* Button Styles */
+        .btn-gradient {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        /* Table Styles */
+        .table-modern {
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+
+        .table-modern thead th {
+            border: none;
+            color: var(--dark-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            padding: 0.75rem;
+        }
+
+        .table-modern tbody tr {
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .table-modern tbody tr:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-modern td {
+            padding: 1.2rem 0.75rem;
+            vertical-align: middle;
+            border: none;
+        }
+
+        .table-modern td:first-child {
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .table-modern td:last-child {
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+
+        .info-text {
+            font-weight: 600;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .info-text i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .user-icon {
+            color: #0d6efd;
+        }
+
+        /* Blue */
+        .product-icon {
+            color: #198754;
+        }
+
+        /* Green */
+        .quantity-badge {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* Action Buttons */
+        .btn-action {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            margin: 0 3px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-edit {
+            background-color: rgba(255, 193, 7, 0.15);
+            color: #ffc107;
+        }
+
+        .btn-edit:hover {
+            background-color: #ffc107;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .btn-delete {
+            background-color: rgba(220, 53, 69, 0.15);
+            color: #dc3545;
+        }
+
+        .btn-delete:hover {
+            background-color: #dc3545;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Loading Spinner */
+        #loading-spinner {
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 4rem;
+            padding: 2rem 0;
+            border-top: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-arrow-left"></i>
+                TechHub
+            </a>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1 class="page-title" data-aos="fade-up"><i class="bi bi-cart-fill"></i> Data Keranjang Aktif</h1>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">Daftar Item di Keranjang</h4>
+            <a href="keranjang-tambah.html" class="btn btn-gradient">
+                <i class="bi bi-plus-circle-fill"></i> Tambah Manual
+            </a>
+        </div>
+
+        <div id="loading-spinner" class="text-center">...memuat data keranjang...</div>
+
+        <div class="content-card" id="content-table" style="display: none;">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 10%;">ID</th>
+                                <th scope="col">Pengguna</th>
+                                <th scope="col">Produk</th>
+                                <th scope="col" style="width: 15%;">Jumlah</th>
+                                <th scope="col" style="width: 20%;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-keranjang-body">
+                            <!-- Data akan dimuat di sini -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state" id="empty-state" style="display: none;">
+            <i class="bi bi-cart-x"></i>
+            <h5>Keranjang Masih Kosong</h5>
+            <p>Belum ada item yang ditambahkan ke keranjang oleh pengguna.</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="container text-center">
+        <p class="text-muted">&copy; 2025 - TechHub Toko Komputer Online</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        const API_URL = 'backend/api.php/records/keranjang?join=users&join=produk';
+        const tableBody = document.getElementById('tabel-keranjang-body');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const contentTable = document.getElementById('content-table');
+        const emptyState = document.getElementById('empty-state');
+
+        // Inisialisasi AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Gagal mengambil data dari server.');
+                const data = await response.json();
+                const daftar = data.records;
+
+                loadingSpinner.style.display = 'none';
+
+                if (daftar.length === 0) {
+                    emptyState.style.display = 'block';
+                } else {
+                    contentTable.style.display = 'block';
+                    tableBody.innerHTML = '';
+                    daftar.forEach(item => {
+                        const userName = item.users ? item.users.nama_lengkap : 'Pengguna Tidak Diketahui';
+                        const produkName = item.produk ? item.produk.nama_produk : 'Produk Telah Dihapus';
+
+                        tableBody.innerHTML += `
+                            <tr>
+                                <td>#${item.id}</td>
+                                <td>
+                                    <div class="info-text">
+                                        <i class="bi bi-person-circle-fill user-icon"></i>
+                                        ${userName}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="info-text">
+                                        <i class="bi bi-box-seam-fill product-icon"></i>
+                                        ${produkName}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary quantity-badge">${item.jumlah} Unit</span>
+                                </td>
+                                <td>
+                                    <a href="keranjang-edit.html?id=${item.id}" class="btn-action btn-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Item">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                    <button class="btn-action btn-delete" onclick="hapusItem(${item.id})" data-bs-toggle="tooltip" data-bs-placement="top" title="Hapus Item">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </td>
+                            </tr>`;
+                    });
+                }
+
+                // Inisialisasi Tooltip setelah elemen dibuat
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl)
+                });
+
+            } catch (error) {
+                loadingSpinner.innerHTML = `<div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle-fill"></i> ${error.message}</div>`;
+            }
+        });
+
+        async function hapusItem(id) {
+            if (!confirm(`Apakah Anda yakin ingin menghapus item ini dari keranjang?`)) return;
+
+            try {
+                const response = await fetch(`backend/api.php/records/keranjang/${id}`, { method: 'DELETE' });
+                if (!response.ok) throw new Error('Gagal menghapus data.');
+
+                alert('Item berhasil dihapus dari keranjang!');
+                location.reload();
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            }
+        }
+    </script>
+</body>
+
+</html>
